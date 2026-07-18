@@ -11,17 +11,17 @@ jobs:
   package-runtime:
     runs-on: ubuntu-latest
     steps:
-      - name: Install DjVuLibre
+      - name: Install conversion tools
         run: |
           set -euxo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends djvulibre-bin
+          sudo apt-get install -y --no-install-recommends djvulibre-bin libtiff-tools
 
       - name: Collect runtime
         run: |
           set -euxo pipefail
           mkdir -p artifact/bin artifact/lib artifact/share
-          for tool in ddjvu djvups djvused djvudump; do
+          for tool in ddjvu djvups djvused djvudump tiff2pdf; do
             cp -L "$(command -v "$tool")" artifact/bin/
           done
           : > artifact/ldd.txt
@@ -39,7 +39,7 @@ jobs:
           if [ -d /usr/share/djvu ]; then
             cp -a /usr/share/djvu/. artifact/share/
           fi
-          dpkg-query -W djvulibre-bin libdjvulibre21 libdjvulibre-text > artifact/versions.txt
+          dpkg-query -W djvulibre-bin libdjvulibre21 libdjvulibre-text libtiff-tools > artifact/versions.txt
           tar -C artifact -czf djvulibre-runtime.tar.gz .
           sha256sum djvulibre-runtime.tar.gz > SHA256SUMS
 
